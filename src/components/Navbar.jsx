@@ -1,159 +1,99 @@
-import React, { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom";
-import { LuShoppingCart } from "react-icons/lu";
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { LuShoppingCart, LuMenu, LuX } from "react-icons/lu";
 
-function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+function Navbar({ cart }) {
+  const location = useLocation();
+  const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Active Link Styling
-  const activeClass = ({ isActive }) =>
-    isActive
-      ? "text-yellow-300 font-bold"
-      : "hover:text-gray-200 dark:hover:text-gray-300";
-
-  // Dark Mode Toggle
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [darkMode]);
-
-  // Form Submit Handler
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!email || !password) {
-      setError("⚠️ Please enter email & password");
-      return;
-    }
-
-    if (!email.includes("@")) {
-      setError("⚠️ Invalid email address");
-      return;
-    }
-
-    setError("");
-    alert(`✅ Logged in with\nEmail: ${email}\nPassword: ${password}`);
-    setOpen(false); // Close modal after login
-  };
+  const isActive = (path) =>
+    location.pathname === path
+      ? "text-yellow-400 font-bold"
+      : "text-white hover:text-yellow-300";
 
   return (
-    <div className="fixed top-0 z-10 w-full bg-blue-600 dark:bg-gray-900 text-white p-4 flex justify-between items-center">
-      {/* Logo */}
-      <button className="font-bold text-xl">CURO24</button>
+    <nav className="bg-gray-800 text-white shadow-md fixed w-full z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <Link to="/" className="text-2xl font-bold">
+            My Shop
+          </Link>
 
-      {/* Navigation Links */}
-      <div className="flex space-x-4">
-        <NavLink to="/" className={activeClass}>
-          Home
-        </NavLink>
-        <NavLink to="/about" className={activeClass}>
-          About
-        </NavLink>
-        <NavLink to="/product" className={activeClass}>
-          Product
-        </NavLink>
-      </div>
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center gap-6">
+            <Link to="/" className={isActive("/")}>
+              Home
+            </Link>
+            <Link to="/about" className={isActive("/about")}>
+              About
+            </Link>
+            <Link to="/product" className={isActive("/product")}>
+              Products
+            </Link>
+            <Link to="/pay" className={isActive("/pay")}>
+              <div className="relative flex items-center">
+                <LuShoppingCart size={24} />
+                {totalItems > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                    {totalItems}
+                  </span>
+                )}
+              </div>
+            </Link>
+          </div>
 
-      <div className="flex items-center space-x-4">
-        {/* Dark Mode Toggle */}
-        <button
-          onClick={() => setDarkMode(!darkMode)}
-          className="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 dark:text-white text-sm"
-        >
-          {darkMode ? "🌙 Dark" : "☀️ Light"}
-        </button>
-
-        {/* Login Button */}
-        <button
-          onClick={() => setOpen(true)}
-          className="bg-white text-blue-600 px-4 py-1 rounded hover:bg-gray-100 dark:bg-gray-800 dark:text-white"
-        >
-          Login
-        </button>
-
-        <LuShoppingCart className="text-xl" />
-      </div>
-
-      {/* Modal */}
-      {open && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-96 relative text-gray-900 dark:text-gray-100">
-            {/* Close Button */}
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute top-2 right-2 text-gray-600 dark:text-gray-300"
-            >
-              ✕
+          {/* Mobile Menu Button */}
+          <div className="md:hidden flex items-center">
+            <button onClick={() => setMenuOpen(!menuOpen)}>
+              {menuOpen ? <LuX size={28} /> : <LuMenu size={28} />}
             </button>
-
-            <h2 className="text-2xl font-bold mb-4 text-center text-blue-600 dark:text-blue-400">
-              Login / Signup
-            </h2>
-
-            {/* Error Message */}
-            {error && (
-              <p className="bg-red-100 text-red-600 text-sm p-2 rounded mb-2">
-                {error}
-              </p>
-            )}
-
-            {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300 dark:bg-gray-700"
-                  placeholder="Enter your email"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300 dark:bg-gray-700"
-                  placeholder="Enter your password"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
-              >
-                Submit
-              </button>
-            </form>
-
-            {/* Extra Links */}
-            <div className="mt-4 text-center">
-              <a href="#" className="text-blue-600 dark:text-blue-400 hover:underline">
-                Forgot Password?
-              </a>
-              <p className="mt-2">
-                Don’t have an account?{" "}
-                <a href="#" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  Sign Up
-                </a>
-              </p>
-            </div>
           </div>
         </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-gray-800 px-4 pt-2 pb-4 space-y-2">
+          <Link
+            to="/"
+            className={isActive("/")}
+            onClick={() => setMenuOpen(false)}
+          >
+            Home
+          </Link>
+          <Link
+            to="/about"
+            className={isActive("/about")}
+            onClick={() => setMenuOpen(false)}
+          >
+            About
+          </Link>
+          <Link
+            to="/product"
+            className={isActive("/product")}
+            onClick={() => setMenuOpen(false)}
+          >
+            Products
+          </Link>
+          <Link
+            to="/pay"
+            className={isActive("/pay")}
+            onClick={() => setMenuOpen(false)}
+          >
+            <div className="relative flex items-center">
+              <LuShoppingCart size={24} />
+              {totalItems > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                  {totalItems}
+                </span>
+              )}
+            </div>
+          </Link>
+        </div>
       )}
-    </div>
+    </nav>
   );
 }
 
